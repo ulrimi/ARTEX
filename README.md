@@ -48,6 +48,9 @@ not run. These checks do not establish runtime isolation or certify third-party 
 **Upstream artifacts.** The release archives and `ghcr.io/baarai` images referenced below
 come from the upstream project. They may include components removed from this checkout.
 
+The [workstation security assessment](docs/SECURITY-ASSESSMENT.md) compares this fork
+with earlier ARTEX releases and prioritizes risks to the host, credentials and stored data.
+
 ---
 
 ARTEX is a self-hosted, LLM-driven penetration testing platform. It is not a chat wrapper around
