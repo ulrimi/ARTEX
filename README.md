@@ -4,24 +4,49 @@
 
 # ARTEX
 
-**Autonomous penetration testing that keeps its receipts.**
+**An independent fork of [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) focused on host safety and privacy.**
 
-
-Self-hosted multi-agent offensive security. A planner explores, workers run real tools,
-and every finding stays bound to the assets and HTTP traffic that prove it.
-
-[![Release](https://badgen.net/github/release/BaaRai/ARTEX?label=release&color=6b34db)](https://github.com/BaaRai/ARTEX/releases)
-[![License](https://img.shields.io/github/license/BaaRai/ARTEX?color=6b34db)](LICENSE)
-[![X](web/public/x-badge.svg)](https://x.com/racem_m3lm)
-[![CI](https://github.com/BaaRai/ARTEX/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/BaaRai/ARTEX/actions/workflows/ci.yml)
-[![Go](https://img.shields.io/github/go-mod/go-version/BaaRai/ARTEX?color=6b34db)](go.mod)
-[![Discord](https://img.shields.io/badge/Discord-join%20the%20server-5865F2?logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh)
+[Fork changes](#what-changed-in-this-fork) · [Remaining risks](#remaining-risks) · [License](LICENSE)
 
 [Quick start](#quick-start) · [Install guide](INSTALL.md) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Installation](#installation) · [Configuration](#configuration) · [Security](SECURITY.md)
 
-[![Join us on Discord](https://img.shields.io/badge/JOIN%20US%20ON-DISCORD-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/VKyvMTcgXh) [![Follow me on X](web/public/x-badge-big.svg)](https://x.com/racem_m3lm)
-
 </div>
+
+## What changed in this fork
+
+ARTEX is an autonomous penetration-testing platform. This fork limits what the installer
+can change on your machine and which credentials and repository data leave your control.
+The changes below are relative to [upstream commit `62841c20`](https://github.com/BaaRai/ARTEX/commit/62841c20955b1461e69fc60daa6ef7c24706d52d).
+The Go application, web interface and task execution engine are unchanged.
+
+| Area | Change | What it means for you |
+| --- | --- | --- |
+| Host installation | Removed automatic Docker installation on Linux. | The installer stops if Docker is missing. It no longer runs a downloaded installer, edits package sources or changes Docker group membership. |
+| Model credentials | Removed the API key prompt and automatic forwarding of `OPENAI_API_KEY` and `ANTHROPIC_API_KEY` in both Compose files. | Keys in the launching shell or `.env` no longer reach the panel through those settings. Native binaries can still read exported keys. |
+| Database credentials | Removed the shared example password. | The [environment template](.env.example) leaves the database password and runner token blank. Compose rejects either value if empty. Existing passwords are unchanged. |
+| Local files | Tightened permissions on installer-created and rewritten `.env` files and new backups. Expanded Git and Docker exclusions for local secrets. | Previously tracked files, old backups and Git history remain unchanged. |
+| Maintenance | Backup and password reset no longer execute `.env` as a shell script. Updates skip Git pulls by default. | Backup reads database names from the container. Reset stops if a custom account or database is specified only in `.env`. See [operations notes](docs/OPS.md). |
+| Browser and bundled content | Removed the browser traffic capture extension and the EDR bypass skill. | This checkout no longer ships either component. The recording proxy remains. |
+| GitHub automation | Removed the DeepSeek triage bot and the release publishing workflow. | The removed bot can no longer forward issues, comments or pull request diffs to DeepSeek. Continuous integration remains. |
+
+## Remaining risks
+
+> [!WARNING]
+> **The runner still has write access to the Docker engine socket**, including with the
+> Docker Desktop overlay. Treat that access as control of the engine. Keep ARTEX off
+> shared hosts and away from personal credentials and trusted networks.
+
+ARTEX can execute commands, resume saved tasks and send task content to configured model
+providers. Traffic capture defaults to off. If enabled, recorded traffic has no automatic
+expiry by default. Existing databases, transcripts, keys and installed browser extensions
+are unaffected by these source changes.
+
+**Verification scope.** Review covered the source, shell syntax and offline Compose
+configuration with synthetic credentials. The application and container images were
+not run. These checks do not establish runtime isolation or certify third-party downloads.
+
+**Upstream artifacts.** The release archives and `ghcr.io/baarai` images referenced below
+come from the upstream project. They may include components removed from this checkout.
 
 ---
 
@@ -35,8 +60,8 @@ justify it, and every autonomous action passes through scope rules, approval gat
   write-back form a closed loop that keeps advancing until the goal is proven.
 - **Two graphs, one audit trail.** The shared asset graph says *what exists*; the per-task
   exploration graph says *what was tried, what it produced, and why*. Anchors link the two.
-- **Findings with evidence.** A recording MITM proxy and a browser extension capture real traffic;
-  findings, evidence quotes and retests are tied to the exact request/response.
+- **Findings with evidence.** A recording MITM proxy can capture traffic.
+  Findings, evidence quotes and retests are tied to the exact request/response.
 - **Autonomy with brakes.** Human-in-the-loop approvals, argv-prefix rules, scope/deny gates,
   token and turn budgets, a target noise governor, and prompt-injection framing on tool output.
 - **Self-hosted and model-agnostic.** One Go binary with the Next.js UI embedded, PostgreSQL,
@@ -50,9 +75,7 @@ justify it, and every autonomous action passes through scope rules, approval gat
 ## Quick start
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
-cp .env.example .env            # set POSTGRES_PASSWORD, ARTEX_RUNNER_TOKEN (and optionally an LLM key)
+cp .env.example .env            # set POSTGRES_PASSWORD, ARTEX_RUNNER_TOKEN
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
 docker compose up -d            # starts PostgreSQL, the panel and the runner
@@ -76,10 +99,8 @@ docker compose logs artex | grep "Setup token"
 > `artex` container crash-loops on the isolation self-test. See
 > [Docker Desktop on Windows and macOS](#docker-desktop-on-windows-and-macos).
 
-> Multi-arch release images (`linux/amd64`, `linux/arm64`) are published to GitHub Container
-> Registry at `ghcr.io/baarai/artex`; `0.7.1` and later pull anonymously. For pulling the
-> prebuilt image and all other installation paths (script, binaries, source, release archives),
-> see [Installation](#installation).
+> The prebuilt image at `ghcr.io/baarai/artex` comes from upstream. This fork does
+> not publish container images.
 
 ---
 
@@ -239,21 +260,6 @@ worker remains confined to the intent it claimed.
   request/response evidence can be bound to a finding. In sandbox mode a worker's proxied HTTP(S)
   traffic is recorded too: the task's egress proxy checks each request against the task scope, then
   hands it to the recording proxy ([docs/SANDBOX.md](docs/SANDBOX.md#traffic-capture-of-worker-commands)).
-- **Browser extension** (`extension/`) for authenticated targets: log in once (captcha, email OTP,
-  2FA included), capture the session, and the requests/responses land in the same traffic store.
-
-  <details>
-  <summary>Using the traffic capture extension</summary>
-
-  - Load the unpacked extension from `extension/` (Chrome/Edge: Developer Mode → Load unpacked);
-  - In the popup, set your ARTEX URL and token, then press **Start capture** on the tab you are
-    browsing;
-  - Use the site normally; text requests/responses are batched to `POST /api/traffic/ingest`
-    (authenticated). Binary bodies (images, fonts) are skipped, bodies are truncated at 256 KiB,
-    batches are capped at 50 entries;
-  - Press **Stop** when done. Everything stays in your local traffic store.
-
-  </details>
 - **Opt-in shared browser with live view and take-over** (Function → Browser): disabled by default
   (each agent run launches its own private headless browser). Opt in with `-shared-browser` or
   `ARTEX_SHARED_BROWSER=true` to view the browser live and intervene on CAPTCHAs, email/SMS codes, 2FA,
@@ -375,18 +381,15 @@ worker remains confined to the intent it claimed.
 
 ## Installation
 
-> Requires **PostgreSQL**; exploration requires an **LLM** (`ANTHROPIC_API_KEY` or
-> `OPENAI_API_KEY`, also configurable in the UI).
+> This fork does not install Docker or forward personal API keys through Compose.
 
 ### Option 1: one-click install script (recommended)
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
 ./install.sh
 ```
 
-The script detects or installs Docker, then offers **① all-Docker** (writes `.env`, builds the
+The script offers **① all-Docker** (writes `.env`, builds the
 panel, runner and sandbox images, starts the stack) or **② local build and run** (generates
 `config.json`, builds the embedded binary, starts it).
 
@@ -402,9 +405,7 @@ first-run claim), or keep loopback and use a reverse proxy or SSH tunnel.
 Build from a checkout with Docker Compose:
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
-cp .env.example .env            # set POSTGRES_PASSWORD, optionally ANTHROPIC_API_KEY
+cp .env.example .env            # set POSTGRES_PASSWORD, ARTEX_RUNNER_TOKEN
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
 docker compose up -d
@@ -415,16 +416,8 @@ The two build commands are both needed: `artex-worker` and `artex-egress-proxy` 
 services the runner instantiates per task, and a plain `docker compose up -d --build` skips them
 (the first task then fails with `No such image: artex-egress-proxy:local`, #900).
 
-The checkout build needs the Docker **buildx** plugin (BuildKit). Docker Desktop and
-get.docker.com include it; distro packages and Homebrew's docker CLI (Colima) may not. If
-`docker buildx version` fails, install `docker-buildx-plugin` or `docker-buildx`, or on macOS
-`brew install docker-buildx`. Without it the build stops at the first stage with
-`failed to parse platform`.
-
-The release workflow publishes a multi-arch image (`linux/amd64`, `linux/arm64`) to GitHub
-Container Registry on each `v*` tag, with tags `:latest`, `:v<version>`, and `:<version>`.
-`0.7.1` is published and the `docker pull` below works without GHCR credentials; the release
-workflow verifies that every published image pulls anonymously and fails the job otherwise.
+The checkout build requires the Docker **buildx** plugin. The registry images mentioned
+below are published by the upstream project and may include components removed here.
 
 The standalone container requires an existing PostgreSQL database reachable from the container.
 Set the `ARTEX_PG_*` variables below. The example uses Docker Desktop's
@@ -469,34 +462,9 @@ built-in skills are used.
 
 #### Compose stack from the prebuilt image
 
-`docker-compose.ghcr.yml` runs the same ARTEX + PostgreSQL stack from the released image, with no
-checkout build. It pins `0.7.1` unless `ARTEX_IMAGE_TAG` overrides it. Download the file and
-`.env.example` once:
-
-```bash
-curl -fsSLO https://raw.githubusercontent.com/BaaRai/ARTEX/main/docker-compose.ghcr.yml
-curl -fsSLO https://raw.githubusercontent.com/BaaRai/ARTEX/main/.env.example
-cp .env.example .env            # set POSTGRES_PASSWORD, ARTEX_RUNNER_TOKEN (openssl rand -hex 32)
-docker compose -f docker-compose.ghcr.yml --profile build-only pull
-# --profile build-only also pulls artex-worker and artex-egress-proxy. The runner
-# starts them per task; without them the stack looks healthy but the first task fails.
-docker compose -f docker-compose.ghcr.yml up -d
-# → http://localhost:8787  (docker compose -f docker-compose.ghcr.yml logs artex | grep "Setup token")
-```
-
-Update the stack without a git checkout:
-
-```bash
-docker compose -f docker-compose.ghcr.yml --profile build-only pull
-# --profile build-only also updates artex-worker and artex-egress-proxy, which the
-# runner starts per task; a plain pull leaves the old sandbox images in place.
-docker compose -f docker-compose.ghcr.yml up -d
-```
-
-`ARTEX_IMAGE_TAG` defaults to `0.7.1` in `docker-compose.ghcr.yml`; set it to a newer tag (for
-example `ARTEX_IMAGE_TAG=v0.7.2`) to pin explicitly, or to `latest` to float. To use
-custom skills, copy them into a host directory and add `- ./skills:/app/skills` to the `artex`
-volumes, which overrides the built-in `/app/skills`.
+The optional `docker-compose.ghcr.yml` references upstream images. Their binaries
+and bundled skills can differ from this checkout. Downloading the upstream Compose
+file or environment template would also discard this fork's changes to those files.
 
 #### Docker Desktop on Windows and macOS
 
@@ -578,8 +546,9 @@ trust boundary, tool list, resource use and troubleshooting.
 
 ### Option 3: prebuilt binaries (Releases)
 
-Download the zip for your platform from [Releases](https://github.com/BaaRai/ARTEX/releases). It
-contains `artex`, `start.sh` (`start.bat` on Windows), `skills/` and `config.example.json`:
+The archives on the [upstream releases page](https://github.com/BaaRai/ARTEX/releases)
+follow upstream's release process. They contain `artex`, `start.sh` (`start.bat` on Windows),
+`skills/` and `config.example.json`.
 
 ```bash
 cp config.example.json config.json   # fill in the database connection
@@ -589,7 +558,7 @@ cp config.example.json config.json   # fill in the database connection
 Start with `start.sh` / `start.bat`, not `./artex`: it is a daemon script that restarts the process
 after a backoff. To keep it in the background: `nohup ./start.sh >artex.log 2>&1 &`.
 
-#### Verifying a release
+#### Verifying an upstream release
 
 Each release attaches `SHA256SUMS` and a CycloneDX SBOM, `artex-<tag>.cdx.json` (Go modules in the
 linux/amd64 binary, the frontend `package-lock.json`, `go.mod`/`go.sum`), next to the zips. The zips
@@ -598,7 +567,7 @@ neither.
 
 ```bash
 sha256sum -c SHA256SUMS                           # add --ignore-missing if you downloaded only some zips
-gh attestation verify <zip> --repo BaaRai/ARTEX   # built by this repository's release workflow
+gh attestation verify <zip> --repo BaaRai/ARTEX   # upstream releases only
 ```
 
 ### Option 4: build the single binary from source
@@ -647,7 +616,7 @@ runtime supports it.
 }
 ```
 
-**LLM**: `export ANTHROPIC_API_KEY=sk-...` (or `OPENAI_API_KEY`), or configure it in the UI's
+**LLM** — Native processes may inherit personal model keys. The panel has an
 "LLM Configuration" page, which can also add a local Ollama server as a keyless provider (format
 "Ollama", default base URL `http://127.0.0.1:11434/v1`). Optional:
 `ARTEX_LLM_PROVIDER` (`anthropic | openai | openai-responses | ollama | bedrock-gateway`), `ARTEX_LLM_MODEL`,
@@ -1063,7 +1032,7 @@ cd ARTEX
 ./update.sh
 ```
 
-The script optionally `git pull`s, then offers **① Docker update** (rebuilds the panel, runner and
+The script defaults to skipping the Git pull, then offers **① Docker update** (rebuilds the panel, runner and
 sandbox images, then recreates `artex` and `artex-runner`) or **② local build update** (rebuild the
 frontend static assets, then recompile `./artex`; restart the process for it to take effect).
 
@@ -1199,8 +1168,9 @@ backup and key rotation see [docs/OPS.md](docs/OPS.md).
 
 ## Security
 
-Please report vulnerabilities privately through GitHub Security Advisories; see
-[SECURITY.md](SECURITY.md).
+Keep security reports private. [SECURITY.md](SECURITY.md) describes upstream's
+reporting process and excludes modified builds from official support. Never include
+real credentials, setup tokens or captured traffic in public issues.
 
 Operational security properties:
 
@@ -1215,14 +1185,17 @@ Operational security properties:
 - **Login protection**: 10 attempts per minute per client IP, with `ARTEX_TRUSTED_PROXIES` for
   correct client attribution behind a reverse proxy.
 - **Untrusted tool output**: framed as data for every agent by default (prompt-injection boundary).
-- **Release integrity**: SHA-256 sums, CycloneDX SBOM and GitHub build provenance attestations for
-  release archives.
+- **Release provenance** applies to the specific upstream archive being verified. It does
+  not cover this fork's changes or local builds.
 
 ---
 
 ## About this project
 
-This repository is the actively maintained community continuation of ARTEX, originally by [Autumn-27](https://github.com/Autumn-27). It diverges from the original with its own features and fixes, tracked in [CHANGELOG.md](CHANGELOG.md), under the same AGPL-3.0 license. The original repository is no longer public, so the link points to the author profile.
+[Autumn-27](https://github.com/Autumn-27) created ARTEX. [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX)
+continued the project. This independent fork retains the AGPL-3.0 license. The
+[changelog](CHANGELOG.md) records inherited project history. See
+[what changed in this fork](#what-changed-in-this-fork) for the local changes.
 
 ---
 

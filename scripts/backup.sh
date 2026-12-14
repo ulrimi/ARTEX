@@ -15,6 +15,7 @@
 #   gunzip -c backups/artex-db-<ts>.sql.gz | docker compose exec -T postgres \
 #     sh -c 'exec psql -U "$POSTGRES_USER" -d "$POSTGRES_DB"'
 set -euo pipefail
+umask 077
 cd "$(dirname "$0")/.."
 
 usage() { sed -n '2,16p' "$0" | sed -E 's/^# ?//'; }
@@ -34,16 +35,6 @@ done
 # 0* rejects 0, which would make prune delete the dump this run just wrote, and
 # leading zeros, which $((KEEP + 1)) would read as octal.
 case "$KEEP" in (*[!0-9]*|''|0*) echo "--keep must be a positive integer" >&2; exit 2 ;; esac
-
-# Compose reads .env for credentials; source it for the dump command too.
-if [ -f .env ]; then
-  set -a
-  # shellcheck disable=SC1091
-  . ./.env
-  set +a
-fi
-PGUSER_NAME="${POSTGRES_USER:-artex}"
-PGDATABASE_NAME="${POSTGRES_DB:-artex}"
 
 mkdir -p "$OUTPUT_DIR"
 TS=$(date -u +%Y%m%dT%H%M%SZ)
@@ -70,7 +61,9 @@ detect_compose() {
 }
 detect_compose || { echo "Compose v2 ('docker compose' or standalone 'docker-compose' v2) not found" >&2; exit 1; }
 
-if ! "${COMPOSE_CMD[@]}" exec -T postgres pg_dump -U "$PGUSER_NAME" "$PGDATABASE_NAME" | gzip > "$DB_OUT"; then
+# Read database names from the container. Never evaluate .env as host shell code.
+if ! "${COMPOSE_CMD[@]}" exec -T postgres sh -c \
+  'exec pg_dump -U "$POSTGRES_USER" -d "$POSTGRES_DB"' | gzip > "$DB_OUT"; then
   rm -f "$DB_OUT"
   echo "pg_dump failed (is the stack running?)" >&2
   exit 1

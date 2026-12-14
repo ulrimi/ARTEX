@@ -1,11 +1,16 @@
 # ARTEX operations
 
+The backup and password reset scripts no longer execute `.env` as a shell script.
+Backup reads database names from the container. The reset script uses arguments,
+exported database settings or its built-in defaults. It stops if a custom account
+or database appears only in `.env`. Check the selected database before confirming.
+
 ## 1. Startup
 
 Docker (recommended):
 
 ```bash
-cp .env.example .env          # set POSTGRES_PASSWORD and ARTEX_RUNNER_TOKEN; optionally an LLM key
+cp .env.example .env          # set POSTGRES_PASSWORD and ARTEX_RUNNER_TOKEN
 docker compose build artex artex-runner
 docker compose --profile build-only build artex-worker artex-egress-proxy
 docker compose up -d

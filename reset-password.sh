@@ -21,7 +21,7 @@
 #   ./reset-password.sh -p 'New-Passphrase!'     # local, new password given directly (at least 12 characters)
 #   ./reset-password.sh --dsn postgres://u:p@h:5432/artex
 #   ./reset-password.sh -H 127.0.0.1 -P 5433 -U autopentest -W pass -d artex
-#   ./reset-password.sh -m docker                # docker deployment (reads POSTGRES_* from .env)
+#   ./reset-password.sh -m docker                # docker deployment (does not source .env)
 #   ./reset-password.sh -m docker -c pg-container-name --exec docker
 #
 # Security: new password via env var + psql \getenv (never in argv), auto-escaped
@@ -264,10 +264,19 @@ else
     detect_compose || die "--exec compose was specified, but neither 'docker compose' nor standalone 'docker-compose' v2 was detected"
   fi
 
-  # psql credentials inside the container: command line first, then POSTGRES_* from .env, then compose defaults (artex)
+  # Never execute .env on the host. Only explicit arguments and exported
+  # database settings can override the defaults here.
+  # Refuse a silent fallback to the wrong account or database on older installs.
   if [[ -f .env ]]; then
-    # shellcheck disable=SC1091
-    set -a; . ./.env; set +a
+    while IFS= read -r line || [[ -n "$line" ]]; do
+      [[ "$line" =~ ^[[:space:]]*(export[[:space:]]+)?(POSTGRES_USER|POSTGRES_DB)[[:space:]]*[:=] ]] || continue
+      setting="${BASH_REMATCH[2]}"
+      [[ "${line%$'\r'}" == "$setting=artex" ]] && continue
+      case "$setting" in
+        POSTGRES_USER) [[ -n "$USER${POSTGRES_USER:-}" ]] || die "Cannot assume the default account with a custom POSTGRES_USER in .env." ;;
+        POSTGRES_DB)   [[ -n "$DBNAME${POSTGRES_DB:-}" ]] || die "Cannot assume the default database with a custom POSTGRES_DB in .env." ;;
+      esac
+    done < .env
   fi
   DUSER="${USER:-${POSTGRES_USER:-artex}}"
   DNAME="${DBNAME:-${POSTGRES_DB:-artex}}"
@@ -291,7 +300,7 @@ else
   fi
 
   if ! printf '%s\n' "$SQL" | "${EXEC_CMD[@]}" >/dev/null; then
-    die "write failed. Check the container name (-c), the database account (POSTGRES_* in .env), and that the role has pgcrypto permission."
+    die "write failed. Check the container name, database account and pgcrypto permissions."
   fi
 fi
 

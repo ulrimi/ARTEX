@@ -1,8 +1,8 @@
 # Install ARTEX
 
-ARTEX is self-hosted. The supported setup is Docker Compose, which starts ARTEX and PostgreSQL
-together. You need an LLM API key for exploration, but the console starts without one and you can
-add it later in the UI.
+This fork leaves Docker installation to the host administrator. Its Compose files
+omit personal model keys. The runner still has access to the Docker engine. Upstream
+images and releases may include components removed from this checkout.
 
 | Path | Needs | Use it when |
 | --- | --- | --- |
@@ -22,20 +22,16 @@ add it later in the UI.
   verified yet (#742), so the scripts still warn rather than claiming full support.
 - PostgreSQL 16 is started by the Compose files. A local binary or a standalone container needs an
   existing database.
-- An Anthropic or OpenAI compatible API key for exploration. It can be set in `.env` or later in
-  **System, LLM**.
 - Ports 8787 (console) and 8788 (recording proxy) free on the host.
 
 ## Option 1: one-click script, recommended
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
 ./install.sh
 ```
 
-Choose **1) all-Docker**. The script creates `.env`, starts the stack and prints the URL. It can
-also install Docker on supported Linux distributions.
+Choose **1) all-Docker**. The script creates `.env`, starts the stack and prints the URL.
+An existing `.env` is reused. Check it for old secrets and sample passwords.
 
 Open <http://localhost:8787>. On the first visit, `/setup` asks for the one-time setup token printed
 at startup:
@@ -47,9 +43,7 @@ docker compose logs artex | grep "Setup token"
 ## Option 2: Docker Compose manual
 
 ```bash
-git clone https://github.com/BaaRai/ARTEX.git
-cd ARTEX
-cp .env.example .env            # set POSTGRES_PASSWORD, optionally an LLM key
+cp .env.example .env            # set POSTGRES_PASSWORD
 # set ARTEX_RUNNER_TOKEN too: Compose refuses to start while it is empty
 # (openssl rand -hex 32)
 docker compose build artex artex-runner
