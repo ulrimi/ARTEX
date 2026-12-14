@@ -26,7 +26,7 @@ set_env(){
     { print }
     END { if (!found) print k "=" v }
   ' .env > "$tmp"
-  chmod --reference=.env "$tmp" 2>/dev/null || true
+  chmod 600 "$tmp"
   mv "$tmp" .env
 }
 
@@ -71,7 +71,7 @@ ensure_runner_token(){
 # ── Optional: sync the repo to the latest code (compose/scripts/local build sources all update through it) ───────
 sync_repo(){
   [ -d .git ] && command -v git >/dev/null 2>&1 || { warn "not a git working copy, skipping git pull"; return 0; }
-  if [ "$(ask 'Pull the latest code (git pull --ff-only)? (y/n)' y)" = y ]; then
+  if [ "$(ask 'Pull the latest code (git pull --ff-only)? (y/n)' n)" = y ]; then
     if ! git pull --ff-only; then
       # Continuing would rebuild the OLD tree and still print "Build complete":
       # exactly the silent stale upgrade this script exists to prevent.

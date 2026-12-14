@@ -11,8 +11,16 @@ backups
 **/artex-db-*.sql.gz
 **/artex-data-*.tar.gz
 .env
+.env.*
+**/.env
+**/.env.*
 config.json
+**/config.json
+**/config.json.bak
 jwt.key
+secret.key
+**/secret.key
+**/jwt.key
 *.db
 transcripts
 bench/kv

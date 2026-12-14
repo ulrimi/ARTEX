@@ -89,7 +89,7 @@ Relevant regressions: [exec cleanup](../sandbox/exec_cleanup_test.go),
 ## Compatibility and qualification
 
 Preserve the five controller release targets and the Linux amd64/arm64 container
-builds in the [release workflow](../.github/workflows/release.yml). Those are build
+builds in the [upstream release workflow](https://github.com/BaaRai/ARTEX/blob/62841c20955b1461e69fc60daa6ef7c24706d52d/.github/workflows/release.yml). Those are build
 contracts, not evidence of native Windows/macOS isolation. Linux containers on a
 Desktop/VM/remote daemon execute Linux tools; host sharing, credentials, mounts,
 networking, restart/revocation and effective limits need separate tests.
