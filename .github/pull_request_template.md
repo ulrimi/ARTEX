@@ -1,3 +1,10 @@
+<!--
+Keep security reports private. See https://github.com/ulrimi/ARTEX/blob/main/SECURITY.md
+Review the title, description, commits, diff and attachments for secrets, personal data,
+local paths, internal addresses, captured traffic, target data, agent prompts and task content.
+Use fictional examples. Leave out raw logs, command output and sensitive attachments.
+-->
+
 ## What
 
 <!-- One paragraph: the problem and the change. -->
@@ -13,7 +20,7 @@
 
 ## Tests
 
-<!-- Commands run and the result. Say which tests are skipped and why. -->
+<!-- Briefly summarize the checks and outcomes in your own words. Omit commands and logs. Mention skipped checks and why. -->
 
 ## Behavior change
 

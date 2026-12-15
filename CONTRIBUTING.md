@@ -4,10 +4,10 @@
 
 ## First contribution
 
-- **Share feedback.** Check [open issues](https://github.com/BaaRai/ARTEX/issues) for the same problem or proposal and add any new details there. For a new idea, explain what you were trying to do and what would make it easier.
-- **Report a problem.** Include a short reproduction and the relevant environment. For a UI issue, a sanitized screenshot and the browser version can help. Remove credentials, private URLs, and sensitive task data before posting.
-- **Report a security issue.** Do not open a public issue for a vulnerability; follow [SECURITY.md](SECURITY.md) to report it privately.
-- **Send a small change.** A documentation correction or a focused UI improvement is a good place to start. Check [open pull requests](https://github.com/BaaRai/ARTEX/pulls) for overlapping work and refer to the relevant issue in your PR so readers can find the discussion.
+- **Share feedback.** Check this [fork's issues](https://github.com/ulrimi/ARTEX/issues) for a similar proposal. For a new idea, explain what you were trying to do and what would make it easier.
+- **Report a problem.** Follow the [publication checklist](docs/PUBLICATION-PRIVACY.md). Describe the symptom in your own words and use fictional examples. Leave out logs, screenshots and command output.
+- **Report a security or privacy concern.** Keep the details private. Follow [SECURITY.md](SECURITY.md#reporting-a-vulnerability) to identify the right recipient.
+- **Send a small change.** A documentation correction or a focused UI improvement is a good place to start. Check the [fork's pull requests](https://github.com/ulrimi/ARTEX/pulls) for overlapping work and refer to the relevant issue in your PR so readers can find the discussion.
 
 ## Pull requests
 
@@ -56,7 +56,7 @@ old and new digests in the PR so reviewers can verify the change.
 
 ## Issues
 
-- One problem per issue. Include the version or commit, what you ran and what you expected.
+- Cover one problem per issue. Include the version or commit, what you expected and what happened.
 
 ## Security
 

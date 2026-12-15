@@ -53,8 +53,19 @@ secret.key
 !.env.example
 config.json.bak
 
-# event logs produced by scheduler runs/simulations (test artifacts, not committed)
+# Keep local diagnostics and exported recordings out of public commits.
+*.log
+*.log.gz
+*.log.[0-9]*
 *-events.csv
+*.har
+*.har.gz
+*.har.json
+*.pcap
+*.pcap.gz
+*.pcapng
+*.pcapng.gz
+transcripts/
 
 # bench benchmark related (local artifacts, not committed)
 /bench/
@@ -63,7 +74,11 @@ config.json.bak
 
 # scripts/backup.sh output (database dumps, data archives)
 backups/
+artex-db.sql
+artex-db.sql.gz
+artex-db-*.sql
 artex-db-*.sql.gz
+artex-data.tar.gz
 artex-data-*.tar.gz
 
 # wordlists/fetch-seclists.sh scratch space (upstream downloads + merged sets,

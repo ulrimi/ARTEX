@@ -6,7 +6,7 @@
 
 **An independent fork of [BaaRai/ARTEX](https://github.com/BaaRai/ARTEX) focused on host safety and privacy.**
 
-[Fork changes](#what-changed-in-this-fork) · [Remaining risks](#remaining-risks) · [License](LICENSE)
+[Fork changes](#what-changed-in-this-fork) · [Remaining risks](#remaining-risks) · [Publication privacy](docs/PUBLICATION-PRIVACY.md) · [License](LICENSE)
 
 [Quick start](#quick-start) · [Install guide](INSTALL.md) · [Screenshots](#screenshots) · [How it works](#how-it-works) · [Installation](#installation) · [Configuration](#configuration) · [Security](SECURITY.md)
 
@@ -50,6 +50,8 @@ come from the upstream project. They may include components removed from this ch
 
 The [workstation security assessment](docs/SECURITY-ASSESSMENT.md) compares this fork
 with earlier ARTEX releases and prioritizes risks to the host, credentials and stored data.
+The [publication review](docs/PUBLICATION-PRIVACY.md) covers what contributors may
+share publicly. Deployment risks remain open, including for a future VM evaluation.
 
 ---
 
@@ -936,9 +938,9 @@ expected and should stay enabled while troubleshooting.
 - **Output shows `[]`.** This is the recorded result body. Check the row's success or failure
   indicator and its input separately before drawing conclusions about what ran.
 
-For a recurring problem, share the ARTEX version or commit, the model and version, and a sanitized
-excerpt of the affected input and result. Remove credentials, target data, and other sensitive
-content before sharing.
+For a recurring problem, give the ARTEX version or commit and describe the symptom
+in your own words. Use a fictional example. Keep actual inputs, outputs, model
+conversations and screenshots out of public reports.
 
 ### Reviewing a published vulnerability advisory
 
@@ -1171,9 +1173,9 @@ backup and key rotation see [docs/OPS.md](docs/OPS.md).
 
 ## Security
 
-Keep security reports private. [SECURITY.md](SECURITY.md) describes upstream's
-reporting process and excludes modified builds from official support. Never include
-real credentials, setup tokens or captured traffic in public issues.
+Keep security reports private. [SECURITY.md](SECURITY.md#reporting-a-vulnerability)
+explains how to distinguish reports for this fork from reports for upstream.
+Use [the public reporting guidelines](docs/PUBLICATION-PRIVACY.md) for ordinary issues.
 
 Operational security properties:
 

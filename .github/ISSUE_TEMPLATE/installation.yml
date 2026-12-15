@@ -6,9 +6,12 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for the report. Read [INSTALL.md](https://github.com/BaaRai/ARTEX/blob/main/INSTALL.md)
-        first and try the matching troubleshooting section. Remove the setup token, passwords, API
-        keys and target data from every output you paste.
+        **This issue is public.** For security concerns, follow [SECURITY.md](https://github.com/ulrimi/ARTEX/blob/main/SECURITY.md) instead.
+        For installation help, check [INSTALL.md](https://github.com/ulrimi/ARTEX/blob/main/INSTALL.md) first.
+
+        Use your own words. Keep commands, logs, output and attachments out of the report.
+        Omit setup tokens, passwords, API keys, personal details, local paths, internal addresses,
+        captured traffic, target data, agent prompts and task content.
   - type: input
     id: os
     attributes:
@@ -51,37 +54,17 @@ body:
   - type: textarea
     id: error
     attributes:
-      label: What happens
-      description: The exact error, the command that produced it, and what you expected.
-      render: shell
+      label: What happened?
+      description: Briefly describe the step, what you expected and what happened. Use fictional examples if needed.
+      placeholder: I expected the setup page to open, but the browser reported a connection error.
     validations:
       required: true
-  - type: textarea
-    id: ps
-    attributes:
-      label: docker compose ps
-      description: Paste the full output.
-      render: shell
-  - type: textarea
-    id: logs
-    attributes:
-      label: docker compose logs --tail=120 artex
-      description: Remove the setup token, passwords, API keys and target data before pasting.
-      render: shell
-    validations:
-      required: true
-  - type: textarea
-    id: health
-    attributes:
-      label: Health check from the Docker host
-      description: Output of curl -sS http://127.0.0.1:8787/api/health
-      render: shell
   - type: checkboxes
     id: checks
     attributes:
       label: Before posting
       options:
-        - label: I read INSTALL.md and tried the matching troubleshooting section.
+        - label: I checked the troubleshooting section in INSTALL.md.
           required: true
-        - label: I removed the setup token, passwords, API keys and target data from the logs.
+        - label: I checked the title and all fields for sensitive information and omitted raw output and attachments.
           required: true

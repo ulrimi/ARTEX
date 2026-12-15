@@ -226,6 +226,11 @@ dump without `keys/secret.key` cannot restore the encrypted secrets.
 
 ## Getting help
 
-Open an installation issue with your OS, Docker setup, installation method, `docker compose ps`,
-the exact error and the last 120 log lines. Remove the setup token, passwords, API keys and target
-data first. The issue form asks for these fields.
+Keep security reports private. Follow the guidance in [SECURITY.md](SECURITY.md).
+
+Installation issues are public. Include your OS, architecture, Docker setup and installation
+method. Briefly describe the step, what you expected and what happened in your own words.
+Use fictional examples if needed. Leave out commands, logs, raw output and attachments.
+Check the title and all fields for setup tokens, passwords, API keys, personal details,
+local paths, internal addresses, captured traffic, target data, agent prompts and task content.
+Remove any such information before posting.
